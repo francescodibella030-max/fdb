@@ -721,6 +721,44 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- ===================================================================== -->
+  <!-- CARRITO / PEDIDO (panel lateral)                                      -->
+  <!-- ===================================================================== -->
+  <div id="cartOverlay" class="hidden fixed inset-0 z-[55] bg-black/50 backdrop-blur-sm" onclick="closeCartDrawer()"></div>
+  <aside id="cartDrawer" class="fixed top-0 right-0 z-[60] h-full w-full max-w-md bg-pergamino shadow-2xl flex flex-col translate-x-full transition-transform duration-300" aria-label="Tu pedido">
+    <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-pergamino-borde bg-white">
+      <div>
+        <h3 class="font-serif text-2xl font-bold text-monte">Tu pedido</h3>
+        <p id="cartHeaderSubtitle" class="text-xs text-tinta-suave">0 productos</p>
+      </div>
+      <button type="button" onclick="closeCartDrawer()" class="w-9 h-9 rounded-xl border border-pergamino-borde bg-white text-tinta-suave hover:text-monte text-lg leading-none" aria-label="Cerrar pedido">✕</button>
+    </div>
+    <div id="cartProgressBars" class="hidden px-5 py-3 space-y-3 border-b border-pergamino-borde bg-pergamino"></div>
+    <div id="cartItemsContainer" class="flex-1 overflow-y-auto px-5 py-4"></div>
+    <div id="cartFooter" class="hidden border-t border-pergamino-borde bg-white px-5 py-4 space-y-3 max-h-[60%] overflow-y-auto">
+      <fieldset class="space-y-1.5">
+        <legend class="text-[11px] font-bold uppercase tracking-wider text-tinta-suave mb-1">Medio de pago</legend>
+        <label class="flex items-center gap-2 text-sm"><input type="radio" name="cartPayment" value="transferencia" onchange="setCartPayment('transferencia')" checked class="accent-green-800"> Transferencia / Efectivo</label>
+        <label class="flex items-center gap-2 text-sm"><input type="radio" name="cartPayment" value="tarjeta" onchange="setCartPayment('tarjeta')" class="accent-green-800"> Tarjeta / Mercado Pago</label>
+      </fieldset>
+      <div>
+        <label for="cartShippingZone" class="text-[11px] font-bold uppercase tracking-wider text-tinta-suave">Entrega</label>
+        <select id="cartShippingZone" onchange="setCartShipping(this.value)" class="mt-1 w-full rounded-xl border border-pergamino-borde bg-white px-3 py-2 text-sm">
+          <option value="retiro">Retiro en punto de entrega (CABA)</option>
+          <option value="moto">Envío en el día CABA / GBA</option>
+          <option value="interior">Envío al interior del país</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="checkoutName" type="text" placeholder="Tu nombre" class="rounded-xl border border-pergamino-borde px-3 py-2 text-sm" />
+        <input id="checkoutZone" type="text" placeholder="Barrio / Localidad" class="rounded-xl border border-pergamino-borde px-3 py-2 text-sm" />
+      </div>
+      <div id="cartTotalsBreakdown" class="space-y-1 text-xs"></div>
+      <button type="button" onclick="checkoutWhatsApp()" class="w-full py-3 rounded-xl bg-monte hover:bg-monte-light text-white text-sm font-bold">Enviar pedido por WhatsApp</button>
+      <button type="button" onclick="copyOrderSummary()" class="w-full py-2 rounded-xl border border-pergamino-borde bg-white text-monte text-xs font-bold">Copiar resumen del pedido</button>
+    </div>
+  </aside>
+
   <!-- Toast Notification Stack -->
   <div id="toastContainer" class="fixed top-20 right-4 z-[70] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
@@ -3049,3 +3087,101 @@
     function dismissSharedBanner() {
       document.getElementById('sharedCompareBanner').classList.add('hidden');
     }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const styles = {
+        success: 'bg-monte text-pergamino border-monte-light',
+        warning: 'bg-amber-900 text-amber-50 border-amber-700',
+        info: 'bg-tinta text-pergamino border-white/15'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium shadow-xl border ${styles[type] || styles.info} transition-all duration-300 translate-x-6 opacity-0`;
+      el.textContent = msg;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-x-6', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('translate-x-6', 'opacity-0');
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    function persistCart() {
+      try { localStorage.setItem('ec_cart', JSON.stringify(state.cart)); } catch (_) {}
+    }
+
+    function hydrateState() {
+      try {
+        const savedCart = JSON.parse(localStorage.getItem('ec_cart') || '[]');
+        if (Array.isArray(savedCart)) {
+          state.cart = savedCart.filter(i => getProductById(i.id) && i.qty > 0);
+        }
+        const savedAlerts = JSON.parse(localStorage.getItem('ec_restock_alerts') || '[]');
+        if (Array.isArray(savedAlerts)) state.restockAlerts = savedAlerts;
+      } catch (_) {}
+
+      // Parse ?compare=id1,id2,id3 from URL if present
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const cmp = params.get('compare');
+        if (cmp) {
+          const validIds = cmp.split(',').map(s => s.trim()).filter(id => getProductById(id)).slice(0, 4);
+          if (validIds.length > 0) {
+            state.compareIds = validIds;
+            document.getElementById('sharedCompareCount').textContent = validIds.length;
+            document.getElementById('sharedCompareBanner').classList.remove('hidden');
+          }
+        }
+      } catch (_) {}
+    }
+
+    function renderEverything() {
+      renderDynamicCommercialTexts();
+      renderHeroFeatured();
+      renderFilterControls();
+      renderCatalog();
+      renderPacks();
+      renderQuiz();
+      renderInlineSlotSelectors();
+      renderComparisonTables();
+      renderCompareDockAndHeader();
+      renderCebadoGuide();
+      renderCart();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      hydrateState();
+      renderEverything();
+
+      // Live search listener
+      const searchInput = document.getElementById('searchInput');
+      searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        document.getElementById('clearSearchBtn').classList.toggle('hidden', state.search.trim() === '');
+        renderCatalog();
+      });
+
+      // Escape key closes modals & cart drawer
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          ['compareModal', 'productDetailModal', 'inquiryModal'].forEach(closeModal);
+          closeCartDrawer();
+        }
+      });
+
+      // Backdrop click closes modals
+      ['compareModal', 'productDetailModal', 'inquiryModal'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('click', (e) => {
+          if (e.target === el) closeModal(id);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
