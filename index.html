@@ -779,7 +779,7 @@
      */
     // Editá estos valores comerciales directamente en el código.
     const DEFAULT_CONFIG = {
-      whatsappPhone: '5491100000000',
+      whatsappPhone: '+5491122773125',
       listMarkupPct: 12,
       freeShippingThreshold: 35000,
       volumeDiscountPct: 5,
@@ -2802,7 +2802,7 @@
         return;
       }
 
-      progressWrap.classList.remove('hidden');
+      progressWrap.classList.add('hidden'); // barra de progreso eliminada
       footer.classList.remove('hidden');
 
       // 1) Progress Bars
@@ -2811,21 +2811,7 @@
       const kgRemaining = Math.max(0, kgTarget - fin.totalKg);
       const kgPct = Math.min(100, Math.round((fin.totalKg / kgTarget) * 100));
 
-      progressWrap.innerHTML = `
-        <div class="space-y-1">
-          <div class="flex items-center justify-between text-[11px] font-semibold">
-            <span class="${fin.volumeUnlocked ? 'text-cuero font-bold' : 'text-tinta-suave'}">
-              ${fin.volumeUnlocked
-                ? `🔥 ¡${state.config.volumeDiscountPct}% OFF por volumen activado (${fin.totalKg.toFixed(1).replace('.0','')} kg)!`
-                : `Llevás ${fin.totalKg.toFixed(1).replace('.0','')} kg · Sumá ${kgRemaining.toFixed(1).replace('.0','')} kg más para ${state.config.volumeDiscountPct}% OFF`}
-            </span>
-            <span class="tabular-nums text-tinta-suave">${kgPct}%</span>
-          </div>
-          <div class="h-2 rounded-full bg-white border border-pergamino-borde overflow-hidden">
-            <div class="h-full bg-cuero transition-all duration-500" style="width:${kgPct}%"></div>
-          </div>
-        </div>
-      `;
+      progressWrap.innerHTML = '';
 
       // 2) Split Stock Blocks
       const inStockItems = fin.itemsDetailed.filter(i => i.product.stock === 'en_stock');
