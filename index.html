@@ -135,18 +135,6 @@
 
         <!-- Action Controls -->
         <div class="flex items-center gap-1.5 sm:gap-2.5">
-          <!-- Discreet Admin / Sheets Button -->
-          <button
-            type="button"
-            onclick="openAdminModal('sheets')"
-            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-pergamino-borde bg-white hover:border-monte/40 text-tinta-suave hover:text-monte text-xs font-semibold transition-all"
-            title="Panel de Administración, Google Sheets y Fotos"
-          >
-            <span aria-hidden="true">⚙</span>
-            <span class="hidden md:inline">Admin / Sheets</span>
-            <span id="sheetStatusDot" class="w-2 h-2 rounded-full bg-salvia" title="Respaldo local activo"></span>
-          </button>
-
           <!-- Compare Quick Button -->
           <button
             type="button"
@@ -621,13 +609,12 @@
           <div><button type="button" onclick="scrollToSection('quiz')" class="hover:text-white transition-colors">Encontrá tu yerba (Quiz)</button></div>
           <div><button type="button" onclick="openCompareModal()" class="hover:text-white transition-colors">Comparador sensorial</button></div>
           <div><button type="button" onclick="scrollToSection('packs')" class="hover:text-white transition-colors">Packs con descuento</button></div>
-          <div><button type="button" onclick="openAdminModal('sheets')" class="hover:text-white transition-colors">⚙ Admin / Google Sheets</button></div>
         </div>
       </div>
 
       <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-pergamino/60">
         <p>© Estancia Catarina · Catálogo actualizado · Los precios pueden modificarse sin previo aviso.</p>
-        <p id="footerSheetStatus">Respaldo local (27 productos)</p>
+        <p id="footerCatalogStatus">Catálogo en el código (27 productos)</p>
       </div>
     </div>
   </footer>
@@ -735,216 +722,6 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 4: ADMIN / GOOGLE SHEETS / COMMERCIAL CONFIG / PHOTO MANAGER    -->
-  <!-- ===================================================================== -->
-  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-tinta/65 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
-    <div class="relative w-full max-w-3xl max-h-[92vh] flex flex-col rounded-3xl bg-white border border-pergamino-borde shadow-2xl overflow-hidden">
-      <!-- Header -->
-      <div class="px-6 py-4 bg-monte text-pergamino flex items-center justify-between shrink-0">
-        <div>
-          <p class="text-[10px] uppercase tracking-[0.2em] text-cuero-soft font-bold">Operación Diaria Sin Código</p>
-          <h3 id="adminModalTitle" class="font-serif text-2xl font-bold text-white">Panel Admin · Estancia Catarina</h3>
-        </div>
-        <button type="button" onclick="closeModal('adminModal')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white" aria-label="Cerrar panel admin">✕</button>
-      </div>
-
-      <!-- Tabs -->
-      <div class="px-6 pt-3 bg-pergamino border-b border-pergamino-borde flex items-center gap-2 overflow-x-auto shrink-0">
-        <button type="button" data-admin-tab="sheets" onclick="switchAdminTab('sheets')" class="admin-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold transition-colors">
-          📊 Google Sheets (CSV)
-        </button>
-        <button type="button" data-admin-tab="commercial" onclick="switchAdminTab('commercial')" class="admin-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold transition-colors">
-          💼 Config. Comercial
-        </button>
-        <button type="button" data-admin-tab="photos" onclick="switchAdminTab('photos')" class="admin-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold transition-colors">
-          🖼️ Fotos Reales (WebP)
-        </button>
-      </div>
-
-      <!-- Tab Panels Container -->
-      <div class="flex-1 overflow-y-auto p-5 sm:p-6">
-        <!-- TAB 1: GOOGLE SHEETS -->
-        <div id="adminTab-sheets" class="space-y-5">
-          <div id="sheetsStatusBox" class="rounded-2xl p-4 border flex flex-wrap items-center justify-between gap-3"></div>
-
-          <div class="space-y-2">
-            <label for="sheetsCsvUrlInput" class="block text-xs font-bold uppercase tracking-wider text-monte">URL de Google Sheets publicada como CSV</label>
-            <input
-              id="sheetsCsvUrlInput"
-              type="url"
-              placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-pergamino/60 border border-pergamino-borde text-xs sm:text-sm text-tinta focus:outline-none focus:ring-2 focus:ring-monte/25"
-            />
-            <p class="text-xs text-tinta-suave leading-relaxed">
-              En tu planilla de Google: <strong>Archivo → Compartir → Publicar en la web → Elegir hoja → Valores separados por comas (.csv)</strong>. Columnas soportadas: <code class="px-1.5 py-0.5 rounded bg-pergamino text-monte font-semibold">id,nombre,marca,precio,formato,gramos,stock,imageUrl,descripcion</code>
-            </p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button type="button" onclick="syncGoogleSheetsNow()" class="px-5 py-2.5 rounded-xl bg-monte hover:bg-monte-light text-white text-xs sm:text-sm font-bold transition-colors">
-              ↻ Sincronizar ahora
-            </button>
-            <button type="button" onclick="downloadCsvTemplate()" class="px-4 py-2.5 rounded-xl bg-cuero hover:bg-cuero-dark text-white text-xs sm:text-sm font-bold transition-colors">
-              ⬇ Descargar plantilla CSV (27 productos)
-            </button>
-            <button type="button" onclick="resetToLocalCatalog()" class="px-4 py-2.5 rounded-xl border border-pergamino-borde hover:border-red-300 hover:text-red-700 text-tinta-suave text-xs font-semibold transition-colors">
-              Usar respaldo local
-            </button>
-          </div>
-        </div>
-
-        <!-- TAB 2: COMMERCIAL CONFIG -->
-        <div id="adminTab-commercial" class="hidden space-y-5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="cfgWhatsapp" class="block text-xs font-bold uppercase tracking-wider text-monte mb-1.5">Número de WhatsApp (con código país)</label>
-              <input id="cfgWhatsapp" type="text" placeholder="5491100000000" class="w-full px-3.5 py-2.5 rounded-xl bg-pergamino/60 border border-pergamino-borde text-sm text-tinta focus:outline-none focus:ring-2 focus:ring-monte/25" />
-              <p class="text-[11px] text-tinta-suave mt-1">Sin signos + ni espacios (ej. 5491155551234).</p>
-            </div>
-
-            <div>
-              <label for="cfgMarkup" class="block text-xs font-bold uppercase tracking-wider text-monte mb-1.5">Recargo Precio Lista / Tarjeta (%)</label>
-              <input id="cfgMarkup" type="number" min="0" max="100" step="1" class="w-full px-3.5 py-2.5 rounded-xl bg-pergamino/60 border border-pergamino-borde text-sm text-tinta focus:outline-none focus:ring-2 focus:ring-monte/25" />
-            </div>
-
-            <div>
-              <label for="cfgFreeShipping" class="block text-xs font-bold uppercase tracking-wider text-monte mb-1.5">Umbral Envío Bonificado (ARS)</label>
-              <input id="cfgFreeShipping" type="number" min="0" step="1000" class="w-full px-3.5 py-2.5 rounded-xl bg-pergamino/60 border border-pergamino-borde text-sm text-tinta focus:outline-none focus:ring-2 focus:ring-monte/25" />
-            </div>
-
-            <div>
-              <label for="cfgVolumeDiscount" class="block text-xs font-bold uppercase tracking-wider text-monte mb-1.5">Descuento llevando ≥ 3 kg (%)</label>
-              <input id="cfgVolumeDiscount" type="number" min="0" max="50" step="1" class="w-full px-3.5 py-2.5 rounded-xl bg-pergamino/60 border border-pergamino-borde text-sm text-tinta focus:outline-none focus:ring-2 focus:ring-monte/25" />
-            </div>
-
-            <div class="sm:col-span-2">
-              <label for="cfgDelayText" class="block text-xs font-bold uppercase tracking-wider text-monte mb-1.5">Demora estimada para productos "A pedido"</label>
-              <input id="cfgDelayText" type="text" placeholder="48 a 72 hs hábiles" class="w-full px-3.5 py-2.5 rounded-xl bg-pergamino/60 border border-pergamino-borde text-sm text-tinta focus:outline-none focus:ring-2 focus:ring-monte/25" />
-            </div>
-          </div>
-
-          <div class="pt-3 border-t border-pergamino-borde flex flex-wrap items-center justify-between gap-2">
-            <button type="button" onclick="resetCommercialConfig()" class="px-4 py-2 rounded-xl border border-pergamino-borde text-xs font-semibold text-tinta-suave hover:text-red-700 transition-colors">
-              Restaurar valores por defecto
-            </button>
-            <button type="button" onclick="saveCommercialConfig()" class="px-5 py-2.5 rounded-xl bg-monte hover:bg-monte-light text-white text-xs sm:text-sm font-bold transition-colors">
-              Guardar configuración
-            </button>
-          </div>
-        </div>
-
-        <!-- TAB 3: PHOTOS -->
-        <div id="adminTab-photos" class="hidden space-y-4">
-          <p class="text-xs sm:text-sm text-tinta-suave leading-relaxed">
-            Pegá las URLs reales en formato <strong>WebP / JPG / PNG</strong> para cada producto. Se muestran con carga diferida y miniatura en vivo; si una URL falla vuelve automáticamente al envase editorial SVG.
-          </p>
-          <div id="photoConfigList" class="space-y-2.5 max-h-[46vh] overflow-y-auto pr-1"></div>
-          <div class="pt-3 border-t border-pergamino-borde flex flex-wrap items-center justify-between gap-2">
-            <button type="button" onclick="resetCustomPhotos()" class="px-4 py-2 rounded-xl border border-pergamino-borde text-xs font-semibold text-tinta-suave hover:text-red-700 transition-colors">
-              Restaurar SVGs editoriales
-            </button>
-            <button type="button" onclick="saveCustomPhotos()" class="px-5 py-2.5 rounded-xl bg-monte hover:bg-monte-light text-white text-xs sm:text-sm font-bold transition-colors">
-              Guardar fotos
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- SMART SLIDE-OVER SHOPPING CART DRAWER                                 -->
-  <!-- ===================================================================== -->
-  <div id="cartOverlay" onclick="closeCartDrawer()" class="fixed inset-0 z-50 bg-tinta/55 backdrop-blur-xs hidden transition-opacity"></div>
-  <aside
-    id="cartDrawer"
-    class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl border-l border-pergamino-borde transform translate-x-full transition-transform duration-300 flex flex-col"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Carrito de compras"
-  >
-    <!-- Drawer Header -->
-    <div class="px-5 py-4 bg-monte text-pergamino flex items-center justify-between shrink-0">
-      <div>
-        <h3 class="font-serif text-2xl font-bold text-white leading-none">Tu Pedido</h3>
-        <p id="cartHeaderSubtitle" class="text-xs text-pergamino/75 mt-1">0 productos seleccionados</p>
-      </div>
-      <button type="button" onclick="closeCartDrawer()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors" aria-label="Cerrar carrito">✕</button>
-    </div>
-
-    <!-- Dynamic Progress Bars (Free Shipping + 3kg Volume Discount) -->
-    <div id="cartProgressBars" class="hidden px-5 py-3 bg-pergamino border-b border-pergamino-borde space-y-2.5 shrink-0"></div>
-
-    <!-- Cart Scrollable Content (Split Blocks + Cross-Sell) -->
-    <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4"></div>
-
-    <!-- Cart Checkout Footer -->
-    <div id="cartFooter" class="hidden border-t border-pergamino-borde bg-pergamino/90 p-4 sm:p-5 space-y-3.5 shrink-0 max-h-[52vh] overflow-y-auto">
-      <!-- Payment Method Selector -->
-      <div>
-        <p class="text-[11px] font-bold uppercase tracking-wider text-monte mb-1.5">Medio de pago</p>
-        <div class="grid grid-cols-2 gap-2">
-          <label class="cursor-pointer">
-            <input type="radio" name="cartPayment" value="transferencia" onchange="setCartPayment('transferencia')" class="sr-only peer" checked />
-            <div class="p-2.5 rounded-xl border border-pergamino-borde bg-white peer-checked:border-monte peer-checked:bg-salvia-soft transition-all text-center">
-              <span class="block text-xs font-bold text-monte">Transferencia / Efvo</span>
-              <span class="block text-[10px] text-emerald-700 font-semibold">Precio publicado</span>
-            </div>
-          </label>
-          <label class="cursor-pointer">
-            <input type="radio" name="cartPayment" value="tarjeta" onchange="setCartPayment('tarjeta')" class="sr-only peer" />
-            <div class="p-2.5 rounded-xl border border-pergamino-borde bg-white peer-checked:border-monte peer-checked:bg-salvia-soft transition-all text-center">
-              <span class="block text-xs font-bold text-monte">Tarjeta / Mercado Pago</span>
-              <span class="block text-[10px] text-tinta-suave font-semibold">Precio lista (+<span class="js-markup-val">12</span>%)</span>
-            </div>
-          </label>
-        </div>
-      </div>
-
-      <!-- Delivery Zone Selector -->
-      <div>
-        <label for="cartShippingZone" class="block text-[11px] font-bold uppercase tracking-wider text-monte mb-1.5">Modalidad de entrega</label>
-        <select
-          id="cartShippingZone"
-          onchange="setCartShipping(this.value)"
-          class="w-full px-3 py-2 rounded-xl bg-white border border-pergamino-borde text-xs font-semibold text-tinta focus:outline-none focus:ring-2 focus:ring-monte/25"
-        >
-          <option value="retiro">Retiro en punto de entrega (CABA — Sin cargo)</option>
-          <option value="moto">Envío en el día CABA / GBA (Moto mensajería)</option>
-          <option value="interior">Envío al interior del país (Correo Arg. / Andreani)</option>
-        </select>
-      </div>
-
-      <!-- Price Breakdown -->
-      <div id="cartTotalsBreakdown" class="rounded-2xl bg-white border border-pergamino-borde p-3.5 space-y-1.5 text-xs"></div>
-
-      <!-- Optional Customer Info -->
-      <div class="grid grid-cols-2 gap-2">
-        <input id="checkoutName" type="text" placeholder="Tu nombre (opcional)" class="px-3 py-2 rounded-xl bg-white border border-pergamino-borde text-xs text-tinta focus:outline-none focus:ring-2 focus:ring-monte/25" />
-        <input id="checkoutZone" type="text" placeholder="Barrio / Localidad" class="px-3 py-2 rounded-xl bg-white border border-pergamino-borde text-xs text-tinta focus:outline-none focus:ring-2 focus:ring-monte/25" />
-      </div>
-
-      <!-- WhatsApp & Copy Buttons -->
-      <div class="grid grid-cols-1 gap-2">
-        <button
-          type="button"
-          onclick="checkoutWhatsApp()"
-          class="w-full py-3 px-4 rounded-xl bg-monte hover:bg-monte-light text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2"
-        >
-          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.828 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-.984-.328-1.703-.641-2.984-1.297-4.938-4.313-5.094-4.516-.141-.203-1.219-1.625-1.219-3.094s.766-2.188 1.047-2.484c.266-.297.594-.375.797-.375h.578c.188 0 .438-.063.688.531.25.609.859 2.094.938 2.25.078.156.125.328.031.531-.094.203-.141.328-.281.5-.141.172-.297.375-.422.5-.141.141-.297.297-.125.594.172.297.766 1.266 1.641 2.047 1.125 1 2.078 1.313 2.375 1.469.297.141.469.125.641-.078.172-.203.734-.859.938-1.156.203-.297.391-.25.672-.141.281.094 1.766.828 2.063.984.297.141.5.219.578.344.078.125.078.719-.172 1.422z"/></svg>
-          Hacé tu pedido por WhatsApp
-        </button>
-        <button
-          type="button"
-          onclick="copyOrderSummary()"
-          class="w-full py-2 px-4 rounded-xl bg-white hover:bg-salvia-soft border border-pergamino-borde text-monte font-semibold text-xs transition-colors"
-        >
-          📋 Copiar resumen del pedido
-        </button>
-      </div>
-    </div>
-  </aside>
-
   <!-- Toast Notification Stack -->
   <div id="toastContainer" class="fixed top-20 right-4 z-[70] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
@@ -957,6 +734,7 @@
      * 1. EXACT 27-PRODUCT LOCAL FALLBACK CATALOG (WITH 5 SENSORY SCORES)
      * =========================================================================
      */
+    // Editá estos valores comerciales directamente en el código.
     const DEFAULT_CONFIG = {
       whatsappPhone: '5491100000000',
       listMarkupPct: 12,
@@ -965,10 +743,9 @@
       volumeMinGrams: 3000,
       motoShippingCost: 4500,
       onOrderDelayText: '48 a 72 hs hábiles',
-      sheetsCsvUrl: '',
-      sheetsSyncedAt: ''
     };
 
+    // Editá el catálogo, los precios, el stock y las fotos en esta lista.
     const LOCAL_PRODUCTS_SEED = [
       {
         id: 'baldo-1kg',
@@ -1506,7 +1283,6 @@
     const state = {
       config: { ...DEFAULT_CONFIG },
       products: LOCAL_PRODUCTS_SEED.map(p => ({ ...p, sensorial: p.sensorial ? { ...p.sensorial } : null, art: { ...p.art } })),
-      dataSource: 'local', // 'local' | 'sheets'
       search: '',
       stockFilter: 'ALL',
       brandFilter: 'ALL',
@@ -1516,7 +1292,6 @@
       cart: [], // [{ id, qty }]
       cartPayment: 'transferencia', // 'transferencia' | 'tarjeta'
       cartShipping: 'retiro', // 'retiro' | 'moto' | 'interior'
-      customPhotos: {},
       restockAlerts: [], // [{ productId, contact, date }]
       activeCebadoStep: 0,
       quiz: {
@@ -1547,7 +1322,7 @@
     }
 
     function getEffectiveImageUrl(product) {
-      return (state.customPhotos[product.id] || product.imageUrl || '').trim();
+      return (product.imageUrl || '').trim();
     }
 
     function escapeXml(str) {
@@ -1556,13 +1331,6 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
-    }
-
-    function normalizeStockValue(raw) {
-      const s = String(raw || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      if (s === 'en_stock' || s === 'en stock' || s === 'stock' || s === 'disponible' || s === 'si' || s === 'true') return 'en_stock';
-      if (s === 'sin_stock' || s === 'sin stock' || s === 'agotado' || s === 'no' || s === 'false') return 'sin_stock';
-      return 'a_pedido';
     }
 
     function renderStatusBadge(stock) {
@@ -1760,200 +1528,6 @@
     }
 
     // =========================================================================
-    // 5. GOOGLE SHEETS CSV PARSER & SYNC ENGINE
-    // =========================================================================
-    /**
-     * Parser CSV RFC-4180 robusto que respeta comillas dobles, comas internas y saltos de línea.
-     */
-    function parseCSV(text) {
-      const rows = [];
-      let row = [];
-      let field = '';
-      let inQuotes = false;
-
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        const next = text[i + 1];
-
-        if (inQuotes) {
-          if (ch === '"' && next === '"') {
-            field += '"';
-            i++;
-          } else if (ch === '"') {
-            inQuotes = false;
-          } else {
-            field += ch;
-          }
-        } else {
-          if (ch === '"') {
-            inQuotes = true;
-          } else if (ch === ',') {
-            row.push(field);
-            field = '';
-          } else if (ch === '\r' && next === '\n') {
-            row.push(field);
-            rows.push(row);
-            row = [];
-            field = '';
-            i++;
-          } else if (ch === '\n' || ch === '\r') {
-            row.push(field);
-            rows.push(row);
-            row = [];
-            field = '';
-          } else {
-            field += ch;
-          }
-        }
-      }
-      if (field.length > 0 || row.length > 0) {
-        row.push(field);
-        rows.push(row);
-      }
-      return rows.filter(r => r.some(cell => cell.trim() !== ''));
-    }
-
-    function applyCSVRowsToCatalog(csvText) {
-      const rows = parseCSV(csvText);
-      if (rows.length < 2) throw new Error('El CSV no contiene filas de productos.');
-
-      const headers = rows[0].map(h => h.trim().toLowerCase());
-      const colIdx = (name) => headers.indexOf(name.toLowerCase());
-
-      const idxId = colIdx('id');
-      const idxNombre = colIdx('nombre');
-      const idxPrecio = colIdx('precio');
-      if (idxId === -1 || idxNombre === -1 || idxPrecio === -1) {
-        throw new Error('Faltan columnas obligatorias (id, nombre, precio).');
-      }
-
-      const seedMap = new Map(LOCAL_PRODUCTS_SEED.map(p => [p.id, p]));
-      const parsedProducts = [];
-
-      for (let r = 1; r < rows.length; r++) {
-        const cols = rows[r];
-        const id = (cols[idxId] || '').trim();
-        const nombre = (cols[idxNombre] || '').trim();
-        if (!id || !nombre) continue;
-
-        const base = seedMap.get(id);
-        const rawPrice = String(cols[idxPrecio] || '').replace(/[^\d.]/g, '');
-        const precio = Math.round(Number(rawPrice)) || (base ? base.precio : 0);
-
-        const marca = (cols[colIdx('marca')] || base?.marca || 'OTRAS').trim();
-        const formato = (cols[colIdx('formato')] || base?.formato || '1kg').trim();
-        const rawGrams = cols[colIdx('gramos')];
-        const gramos = rawGrams !== undefined && rawGrams !== '' ? Number(String(rawGrams).replace(/[^\d]/g, '')) : (base?.gramos ?? 1000);
-        const stock = normalizeStockValue(cols[colIdx('stock')] || base?.stock || 'a_pedido');
-        const imageUrl = (cols[colIdx('imageurl')] || base?.imageUrl || '').trim();
-        const descripcion = (cols[colIdx('descripcion')] || base?.descripcion || '').trim();
-
-        parsedProducts.push({
-          ...(base || {
-            tipo: gramos > 0 ? 'Pura' : 'Accesorio',
-            origen: 'Uruguay / Brasil',
-            molienda: gramos > 0 ? 'Uruguaya tradicional' : 'Accesorio',
-            notas: descripcion || 'Selección Estancia Catarina',
-            sensorial: gramos > 0 ? { intensidad: 3.5, amargor: 3, duracion: 4, polvo: 3.5, ahumado: 2.5 } : null,
-            art: { type: 'bag', primary: '#142C1F', secondary: '#B46535', accent: '#F6F2E9', text: '#FFFFFF', stripe: 'band' }
-          }),
-          id,
-          nombre,
-          marca,
-          precio,
-          formato,
-          gramos,
-          stock,
-          imageUrl,
-          descripcion: descripcion || base?.descripcion || ''
-        });
-      }
-
-      if (parsedProducts.length === 0) throw new Error('No se encontraron productos válidos en el CSV.');
-      state.products = parsedProducts;
-      state.dataSource = 'sheets';
-      state.config.sheetsSyncedAt = new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
-    }
-
-    async function syncGoogleSheetsNow(silent = false) {
-      const input = document.getElementById('sheetsCsvUrlInput');
-      const url = (input ? input.value : state.config.sheetsCsvUrl).trim();
-      if (!url) {
-        if (!silent) showToast('Pegá primero la URL publicada como CSV de Google Sheets.', 'warning');
-        return;
-      }
-
-      state.config.sheetsCsvUrl = url;
-      persistConfig();
-
-      try {
-        if (!silent) showToast('Sincronizando catálogo con Google Sheets...', 'info');
-        const res = await fetch(url, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const csvText = await res.text();
-        applyCSVRowsToCatalog(csvText);
-        persistConfig();
-        try { localStorage.setItem('ec_sheets_cache_csv', csvText); } catch (_) {}
-        renderEverything();
-        renderAdminSheetsTab();
-        if (!silent) showToast(`Sincronizado: ${state.products.length} productos actualizados desde Google Sheets.`, 'success');
-      } catch (err) {
-        if (!silent) showToast(`No pudimos leer el CSV (${err.message}). Se mantiene el respaldo local.`, 'warning');
-        renderAdminSheetsTab();
-      }
-    }
-
-    function resetToLocalCatalog() {
-      state.products = LOCAL_PRODUCTS_SEED.map(p => ({ ...p, sensorial: p.sensorial ? { ...p.sensorial } : null, art: { ...p.art } }));
-      state.dataSource = 'local';
-      state.config.sheetsCsvUrl = '';
-      state.config.sheetsSyncedAt = '';
-      persistConfig();
-      try { localStorage.removeItem('ec_sheets_cache_csv'); } catch (_) {}
-      const inp = document.getElementById('sheetsCsvUrlInput');
-      if (inp) inp.value = '';
-      renderEverything();
-      renderAdminSheetsTab();
-      showToast('Catálogo restaurado al respaldo local (27 productos).', 'info');
-    }
-
-    function downloadCsvTemplate() {
-      const headers = ['id', 'nombre', 'marca', 'precio', 'formato', 'gramos', 'stock', 'imageUrl', 'descripcion'];
-      const escapeCsv = (val) => {
-        const s = String(val ?? '');
-        if (s.includes(',') || s.includes('"') || s.includes('\n')) {
-          return '"' + s.replace(/"/g, '""') + '"';
-        }
-        return s;
-      };
-      const lines = [headers.join(',')];
-      state.products.forEach(p => {
-        lines.push([
-          p.id,
-          p.nombre,
-          p.marca,
-          p.precio,
-          p.formato,
-          p.gramos,
-          p.stock,
-          getEffectiveImageUrl(p),
-          p.descripcion
-        ].map(escapeCsv).join(','));
-      });
-
-      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'estancia_catarina_catalogo.csv';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Plantilla CSV descargada lista para subir a Google Sheets.', 'success');
-    }
-
-    // =========================================================================
     // 6. HERO, STOCK INDICATORS & DYNAMIC CONFIG LABELS
     // =========================================================================
     function renderDynamicCommercialTexts() {
@@ -1970,21 +1544,8 @@
       document.getElementById('heroOnOrderCount').textContent = onOrderCount;
       document.getElementById('heroDelayLabel').textContent = c.onOrderDelayText;
 
-      const dot = document.getElementById('sheetStatusDot');
-      const heroSrc = document.getElementById('heroSourceTag');
-      const footerSrc = document.getElementById('footerSheetStatus');
-
-      if (state.dataSource === 'sheets') {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        dot.title = 'Sincronizado con Google Sheets';
-        heroSrc.textContent = `● Sincronizado con Google Sheets (${c.sheetsSyncedAt || 'hoy'})`;
-        footerSrc.textContent = `Sincronizado con Google Sheets (${state.products.length} productos · ${c.sheetsSyncedAt})`;
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-salvia';
-        dot.title = 'Respaldo local activo';
-        heroSrc.textContent = `● Catálogo verificado (${state.products.length} productos)`;
-        footerSrc.textContent = `Respaldo local activo (${state.products.length} productos)`;
-      }
+      document.getElementById('heroSourceTag').textContent = `● Catálogo verificado (${state.products.length} productos)`;
+      document.getElementById('footerCatalogStatus').textContent = `Catálogo en el código (${state.products.length} productos)`;
 
       document.querySelectorAll('.js-free-ship-val').forEach(el => el.textContent = formatARS(c.freeShippingThreshold));
       document.querySelectorAll('.js-delay-val').forEach(el => el.textContent = c.onOrderDelayText);
@@ -3427,143 +2988,6 @@
     }
 
     // =========================================================================
-    // 13. ADMIN MODAL TABS (GOOGLE SHEETS, COMMERCIAL CONFIG, PHOTOS)
-    // =========================================================================
-    function openAdminModal(initialTab = 'sheets') {
-      openModal('adminModal');
-      switchAdminTab(initialTab);
-    }
-
-    function switchAdminTab(tab) {
-      ['sheets', 'commercial', 'photos'].forEach(t => {
-        document.getElementById(`adminTab-${t}`).classList.toggle('hidden', t !== tab);
-      });
-      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
-        const active = btn.dataset.adminTab === tab;
-        btn.className = `admin-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold transition-colors ${
-          active ? 'bg-white text-monte border-t border-x border-pergamino-borde' : 'text-tinta-suave hover:text-monte'
-        }`;
-      });
-      if (tab === 'sheets') renderAdminSheetsTab();
-      if (tab === 'commercial') renderAdminCommercialTab();
-      if (tab === 'photos') renderAdminPhotosTab();
-    }
-
-    function renderAdminSheetsTab() {
-      const box = document.getElementById('sheetsStatusBox');
-      const inp = document.getElementById('sheetsCsvUrlInput');
-      inp.value = state.config.sheetsCsvUrl || '';
-
-      if (state.dataSource === 'sheets') {
-        box.className = 'rounded-2xl p-4 border bg-emerald-50 border-emerald-200 flex flex-wrap items-center justify-between gap-2';
-        box.innerHTML = `
-          <div>
-            <p class="text-xs font-bold text-emerald-900">✅ Sincronizado con Google Sheets</p>
-            <p class="text-[11px] text-emerald-800">Última actualización: ${escapeXml(state.config.sheetsSyncedAt || 'Recién')} · ${state.products.length} productos activos.</p>
-          </div>
-        `;
-      } else {
-        box.className = 'rounded-2xl p-4 border bg-pergamino border-pergamino-borde flex flex-wrap items-center justify-between gap-2';
-        box.innerHTML = `
-          <div>
-            <p class="text-xs font-bold text-monte">📦 Usando respaldo local integrado</p>
-            <p class="text-[11px] text-tinta-suave">${state.products.length} productos exactos de Estancia Catarina cargados.</p>
-          </div>
-        `;
-      }
-    }
-
-    function renderAdminCommercialTab() {
-      document.getElementById('cfgWhatsapp').value = state.config.whatsappPhone;
-      document.getElementById('cfgMarkup').value = state.config.listMarkupPct;
-      document.getElementById('cfgFreeShipping').value = state.config.freeShippingThreshold;
-      document.getElementById('cfgVolumeDiscount').value = state.config.volumeDiscountPct;
-      document.getElementById('cfgDelayText').value = state.config.onOrderDelayText;
-    }
-
-    function saveCommercialConfig() {
-      state.config.whatsappPhone = document.getElementById('cfgWhatsapp').value.trim() || DEFAULT_CONFIG.whatsappPhone;
-      state.config.listMarkupPct = Math.max(0, Number(document.getElementById('cfgMarkup').value) || 0);
-      state.config.freeShippingThreshold = Math.max(0, Number(document.getElementById('cfgFreeShipping').value) || 0);
-      state.config.volumeDiscountPct = Math.max(0, Number(document.getElementById('cfgVolumeDiscount').value) || 0);
-      state.config.onOrderDelayText = document.getElementById('cfgDelayText').value.trim() || DEFAULT_CONFIG.onOrderDelayText;
-      persistConfig();
-      renderEverything();
-      showToast('Configuración comercial guardada y aplicada.', 'success');
-    }
-
-    function resetCommercialConfig() {
-      const keepSheet = state.config.sheetsCsvUrl;
-      const keepTime = state.config.sheetsSyncedAt;
-      state.config = { ...DEFAULT_CONFIG, sheetsCsvUrl: keepSheet, sheetsSyncedAt: keepTime };
-      persistConfig();
-      renderAdminCommercialTab();
-      renderEverything();
-      showToast('Configuración comercial restaurada.', 'info');
-    }
-
-    function renderAdminPhotosTab() {
-      document.getElementById('photoConfigList').innerHTML = state.products.map(p => {
-        const cur = getEffectiveImageUrl(p);
-        return `
-          <div class="flex items-center gap-3 p-2.5 rounded-xl bg-pergamino/60 border border-pergamino-borde">
-            <div id="photoPrev-${p.id}" class="w-11 h-11 rounded-lg bg-white p-1 border border-pergamino-borde shrink-0">
-              ${renderProductVisual(p, 'w-full h-full')}
-            </div>
-            <div class="flex-1 min-w-0 space-y-1">
-              <label for="photoInp-${p.id}" class="block text-xs font-bold text-monte truncate">${escapeXml(p.nombre)}</label>
-              <input
-                id="photoInp-${p.id}"
-                data-pid="${p.id}"
-                type="url"
-                value="${escapeXml(cur)}"
-                oninput="previewAdminPhoto('${p.id}', this.value)"
-                placeholder="https://estanciacatarina.com/img/${p.id}.webp"
-                class="photo-url-input w-full px-2.5 py-1.5 rounded-lg bg-white border border-pergamino-borde text-xs text-tinta focus:outline-none focus:ring-2 focus:ring-monte/25"
-              />
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function previewAdminPhoto(productId, url) {
-      const p = getProductById(productId);
-      const wrap = document.getElementById(`photoPrev-${productId}`);
-      if (!p || !wrap) return;
-      const trimmed = url.trim();
-      if (!trimmed) {
-        wrap.innerHTML = `<div class="w-full h-full flex items-center justify-center">${buildPackageSVG(p)}</div>`;
-      } else {
-        wrap.innerHTML = `
-          <img src="${escapeXml(trimmed)}" alt="" class="w-full h-full object-contain rounded" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
-          <div class="hidden w-full h-full flex items-center justify-center">${buildPackageSVG(p)}</div>
-        `;
-      }
-    }
-
-    function saveCustomPhotos() {
-      const map = {};
-      document.querySelectorAll('.photo-url-input').forEach(inp => {
-        const v = inp.value.trim();
-        if (v) map[inp.dataset.pid] = v;
-      });
-      state.customPhotos = map;
-      try { localStorage.setItem('ec_custom_photos', JSON.stringify(map)); } catch (_) {}
-      renderEverything();
-      closeModal('adminModal');
-      showToast('Fotos reales guardadas en el catálogo.', 'success');
-    }
-
-    function resetCustomPhotos() {
-      state.customPhotos = {};
-      try { localStorage.removeItem('ec_custom_photos'); } catch (_) {}
-      renderAdminPhotosTab();
-      renderEverything();
-      showToast('Envases editoriales SVG restaurados.', 'info');
-    }
-
-    // =========================================================================
     // 14. INTERACTIVE 4-STEP CEBADO GUIDE
     // =========================================================================
     function renderCebadoGuide() {
@@ -3650,27 +3074,12 @@
       }, 3400);
     }
 
-    function persistConfig() {
-      try { localStorage.setItem('ec_config', JSON.stringify(state.config)); } catch (_) {}
-    }
-
     function persistCart() {
       try { localStorage.setItem('ec_cart', JSON.stringify(state.cart)); } catch (_) {}
     }
 
     function hydrateState() {
       try {
-        const savedCfg = JSON.parse(localStorage.getItem('ec_config') || 'null');
-        if (savedCfg && typeof savedCfg === 'object') {
-          state.config = { ...DEFAULT_CONFIG, ...savedCfg };
-        }
-        const cachedCsv = localStorage.getItem('ec_sheets_cache_csv');
-        if (state.config.sheetsCsvUrl && cachedCsv) {
-          try { applyCSVRowsToCatalog(cachedCsv); } catch (_) {}
-        }
-        const savedPhotos = JSON.parse(localStorage.getItem('ec_custom_photos') || '{}');
-        if (savedPhotos && typeof savedPhotos === 'object') state.customPhotos = savedPhotos;
-
         const savedCart = JSON.parse(localStorage.getItem('ec_cart') || '[]');
         if (Array.isArray(savedCart)) {
           state.cart = savedCart.filter(i => getProductById(i.id) && i.qty > 0);
@@ -3712,11 +3121,6 @@
       hydrateState();
       renderEverything();
 
-      // Background refresh if Google Sheets URL is configured
-      if (state.config.sheetsCsvUrl) {
-        syncGoogleSheetsNow(true);
-      }
-
       // Live search listener
       const searchInput = document.getElementById('searchInput');
       searchInput.addEventListener('input', (e) => {
@@ -3728,13 +3132,13 @@
       // Escape key closes modals & cart drawer
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          ['compareModal', 'productDetailModal', 'inquiryModal', 'adminModal'].forEach(closeModal);
+          ['compareModal', 'productDetailModal', 'inquiryModal'].forEach(closeModal);
           closeCartDrawer();
         }
       });
 
       // Backdrop click closes modals
-      ['compareModal', 'productDetailModal', 'inquiryModal', 'adminModal'].forEach(id => {
+      ['compareModal', 'productDetailModal', 'inquiryModal'].forEach(id => {
         const el = document.getElementById(id);
         el.addEventListener('click', (e) => {
           if (e.target === el) closeModal(id);
@@ -3744,6 +3148,8 @@
   </script>
 </body>
 </html>
+
+
 
 
 
