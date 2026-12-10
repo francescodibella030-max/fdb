@@ -82,7 +82,7 @@
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center">
       <span class="inline-flex items-center gap-1.5 font-medium">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span id="topBarBenefitsText">5% OFF llevando 3 kg o más</span>
+        <span id="topBarBenefitsText">Yerbas uruguayas y brasileñas · Stock actualizado</span>
       </span>
       <span class="hidden sm:inline text-white/25">|</span>
       <button type="button" onclick="scrollToSection('quiz')" class="underline decoration-cuero underline-offset-4 hover:text-white font-semibold transition-colors">
@@ -779,7 +779,7 @@
      */
     // Editá estos valores comerciales directamente en el código.
     const DEFAULT_CONFIG = {
-      whatsappPhone: '+5491122773125',
+      whatsappPhone: '5491100000000',
       listMarkupPct: 12,
       freeShippingThreshold: 35000,
       volumeDiscountPct: 5,
@@ -1579,7 +1579,7 @@
       const onOrderCount = state.products.filter(p => p.stock === 'a_pedido').length;
 
       document.getElementById('topBarBenefitsText').textContent =
-        `${c.volumeDiscountPct}% OFF llevando 3 kg o más`;
+        `Yerbas uruguayas y brasileñas · Stock actualizado`;
 
       document.getElementById('heroLiveStockPill').textContent =
         `${inStockCount} productos en entrega inmediata · ${onOrderCount} a pedido`;
@@ -2705,7 +2705,7 @@
       });
 
       // Volume discount (>= 3 kg yerba) applied over subtotal after combo discount
-      const volumeUnlocked = totalGrams >= state.config.volumeMinGrams;
+      const volumeUnlocked = false; // sin descuento por cantidad
       const volumeDiscount = volumeUnlocked
         ? Math.round((subtotalTransfer - comboDiscount) * (state.config.volumeDiscountPct / 100))
         : 0;
@@ -2793,7 +2793,7 @@
           <div class="h-full flex flex-col items-center justify-center text-center py-14 px-4">
             <div class="w-14 h-14 rounded-2xl bg-salvia-soft text-monte flex items-center justify-center mb-4 text-2xl">🧉</div>
             <h4 class="font-serif text-2xl font-bold text-monte mb-1.5">Tu pedido está vacío</h4>
-            <p class="text-xs sm:text-sm text-tinta-suave max-w-xs mb-5">Sumá yerbas uruguayas, brasileñas o un pack degustación para desbloquear descuentos y descuentos.</p>
+            <p class="text-xs sm:text-sm text-tinta-suave max-w-xs mb-5">Sumá yerbas uruguayas, brasileñas o un pack degustación para armar tu pedido.</p>
             <button type="button" onclick="closeCartDrawer(); scrollToSection('catalogo');" class="px-5 py-2.5 rounded-xl bg-monte text-white text-xs sm:text-sm font-bold hover:bg-monte-light transition-colors">
               Explorar catálogo
             </button>
